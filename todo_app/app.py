@@ -53,7 +53,7 @@ def get_image():
     return IMAGE_PATH
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/todo", response_class=HTMLResponse)
 def home():
     return """
     <!DOCTYPE html>
@@ -101,7 +101,7 @@ def home():
     """
 
 
-@app.get("/image")
+@app.get("/todo/image")
 def image():
     try:
         return FileResponse(
@@ -114,7 +114,7 @@ def image():
         raise HTTPException(status_code=502, detail="Unable to retrieve image")
 
 
-@app.get("/image-info")
+@app.get("/todo/image-info")
 def image_info():
     if not os.path.exists(IMAGE_PATH):
         return JSONResponse({"image_age": None})
