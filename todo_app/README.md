@@ -10,106 +10,69 @@ The listening port is configurable through the `PORT` environment variable and d
 
 The application is deployed to Kubernetes and exposed externally using **Ingress** and the **Traefik Ingress Controller**.
 
+The application also displays a random image from Lorem Picsum. Images are cached locally for 10 minutes, with the cache stored on a Kubernetes PersistentVolume to survive Pod restarts.
+
 ## Application
 
-- `app.py` - Starts the FastAPI web server and exposes the `GET /` endpoint.
+- `app.py` - Starts the FastAPI web server and exposes the application endpoints.
 - `requirements.txt` - Lists the Python dependencies.
 - `Dockerfile` - Builds the application image.
-- `k8s/deployment.yml` - Defines the Kubernetes Deployment.
+- `k8s/deployment.yml` - Defines the Kubernetes Deployment and persistent volume mount.
 - `k8s/service.yml` - Defines the internal ClusterIP Service.
 - `k8s/ingress.yml` - Defines the Ingress routing rules.
+- `k8s/pv.yml` - Defines the local PersistentVolume.
+- `k8s/pvc.yml` - Defines the PersistentVolumeClaim.
 
-The root endpoint (`GET /`) returns an HTML page confirming that the Todo application is running.
+### Application endpoints
 
-## Build the Docker image
+| Endpoint | Description |
+|---|---|
+| `GET /` | Serves the Todo App HTML page and displays the cached image. |
+| `GET /image` | Returns the cached image, downloading a replacement when the cache expires. |
+| `GET /image-info` | Returns the current image age in seconds. |
 
-From the repository root:
+## Image caching
 
-```bash
-docker build -t todo-app:1.1 ./todo_app
-```
+The application retrieves random images from [Lorem Picsum](https://picsum.photos/1200).
 
-The Dockerfile installs the Python dependencies using the configured internal PyPI repository.
+The image is stored at `/usr/src/app/data/image.jpg` inside the application container.
 
-## Deploy to Kubernetes
+The caching mechanism works as follows:
 
-Import the image into your k3d cluster. Replace `YOUR_CLUSTER_NAME` with your cluster name:
+1. When the application receives an image request and no cached image exists, it downloads an image from Lorem Picsum.
+2. The downloaded image is first written to a temporary file.
+3. Once the download succeeds, `os.replace()` atomically replaces the previous image.
+4. The image's modification time is used to calculate its age.
+5. When the image reaches the configured cache duration (600 seconds), the application attempts to download a replacement.
+6. If downloading fails, the previously cached image is served as a fallback.
 
-```bash
-k3d image import todo-app:1.1 -c YOUR_CLUSTER_NAME
-```
+The cache duration is configurable through the `CACHE_DURATION` environment variable and defaults to 600 seconds (10 minutes).
 
-Apply the Kubernetes resources:
+The browser also periodically requests `/image-info` to display the current image age.
 
-```bash
-kubectl apply -f todo_app/k8s/deployment.yml
-kubectl apply -f todo_app/k8s/service.yml
-kubectl apply -f todo_app/k8s/ingress.yml
-```
+## Persistent storage
 
-## Kubernetes networking
+The application uses a Kubernetes PersistentVolume (PV) and PersistentVolumeClaim (PVC) to store cached images outside the application container's writable filesystem.
 
-The application is exposed externally through an Ingress resource managed by the Traefik Ingress Controller available in the k3d cluster.
+The PV uses local storage on the k3d agent node:
 
-The application uses the following networking configuration:
+| Resource | Configuration |
+|---|---|
+| PersistentVolume | `shared-pv` |
+| PersistentVolumeClaim | `shared-pvc` |
+| Capacity | 1Gi |
+| Access mode | ReadWriteOnce |
+| Storage class | `manual` |
+| Reclaim policy | Retain |
+| Node | `k3d-k3s-default-agent-0` |
+| Host path on node | `/tmp/kube` |
+| Container mount path | `/usr/src/app/data` |
 
-| Component | Type | Port |
-|---|---|---:|
-| Container | FastAPI / Uvicorn | 8585 |
-| Service | ClusterIP | 85 |
-| Service target port | Container | 8585 |
-| Ingress Controller | Traefik HTTP entrypoint | 80 |
-| k3d host port | External access | 8081 |
+The PVC is mounted into the application container at `/usr/src/app/data`, where the cached image is stored.
 
-The traffic flow is:
+This allows the cached image to survive application Pod restarts and container recreation without requiring another download from Lorem Picsum.
 
-```text
-Browser
-   |
-   v
-k3d Load Balancer (host port 8081)
-   |
-   v
-Traefik Ingress Controller (port 80)
-   |
-   v
-Todo App Ingress
-   |
-   v
-todo-app-svc (port 85)
-   |
-   v
-Todo App Pod (port 8585)
-```
-
-The Ingress does not specify a hostname, allowing requests to be routed without requiring a custom hostname or hosts-file entry.
-
-The k3d cluster maps host port `8081` to port `80` on its load balancer.
-
-## Access the application
-
-Open the following URL in your browser:
-
-```text
-http://localhost:8081/
-```
-
-If accessing the application from another machine, use the IP address of the host running k3d:
-
-```text
-http://<host-ip>:8081/
-```
-
-The browser request is routed through Traefik and the Kubernetes Ingress to the Todo App Service and Pod.
-
-
-## Change the listening port
-
-The application reads the `PORT` environment variable at startup.
-
-To change the port, update the `PORT` environment variable and `containerPort` in `k8s/deployment.yml`, and update the Service `targetPort` in `k8s/service.yml` accordingly.
-
-No image rebuild is needed to change the listening port because it is configured through an environment variable.
+The local PV is tied to its designated Kubernetes node. Removing or recreating that node can result in loss of the underlying data.
 
 ## Screenshot
 
@@ -123,3 +86,4 @@ No image rebuild is needed to change the listening port because it is configured
 - Exercise 1.5
 - Exercise 1.6
 - Exercise 1.8
+- Exercise 1.12

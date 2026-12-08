@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: todo-app
-          image: todo-app:1.1
+          image: todo-app:1.2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -22,3 +22,10 @@ spec:
           env:
             - name: PORT
               value: "8585"
+          volumeMounts:
+            - name: image-storage
+              mountPath: /usr/src/app/data
+      volumes:
+        - name: image-storage
+          persistentVolumeClaim:
+            claimName: shared-pvc
