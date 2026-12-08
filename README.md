@@ -64,3 +64,7 @@ The PersistentVolume and PersistentVolumeClaim are managed independently of the 
 This implementation demonstrates the difference between Pod-scoped temporary storage and persistent storage that can be reused by multiple application Pods.
 
 **Note:** The current implementation uses local node storage for learning purposes. It demonstrates persistence across Pod recreation, but does not provide node-level storage high availability or automatic replication.
+
+### Accessing Projects
+#### General Ingress
+Use the general `ingress.yml` file at `ingress/` level of the main project to access each project's web page.
