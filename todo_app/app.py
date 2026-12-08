@@ -77,13 +77,13 @@ def home():
     <body>
         <h1>Todo App</h1>
         <p>The application is running successfully.</p>
-        <img src="/image" alt="Random Picsum image" width="500" height="400">
+        <img src="/todo/image" alt="Random Picsum image" width="500" height="400">
         <p>Image age: <span id="image-age">Loading...</span> seconds</p>
 
         <script>
             async function updateImageAge() {
                 try {
-                    const response = await fetch("/image-info");
+                    const response = await fetch("/todo/image-info");
                     const data = await response.json();
 
                     document.getElementById("image-age").textContent =
