@@ -36,20 +36,24 @@ The `log_output` and `ping_pong` applications use the same PersistentVolumeClaim
 The underlying storage is a local directory on a Kubernetes node.
 
 ```text
-                  Kubernetes Cluster
-                          |
-              +-----------+-----------+
-              |                       |
-         Log Output              Ping-Pong
-              |                       |
-              +-----------+-----------+
-                          |
-                    shared-pvc
-                          |
-                     shared-pv
-                          |
-                 Local Node Storage
-                    /tmp/kube
+                         Kubernetes Cluster
+                                   |
+                              +----+----+
+                              |         |
+              +--------------------+------------------+
+              |                    |                  |
+         Log Output           Ping-Pong           Todo App
+              |                    |                  |
+              +--------------------+------------------+
+                              |         |
+                              +----+----+     
+                                   |
+                              shared-pvc
+                                   |
+                              shared-pv
+                                   |
+                         Local Node Storage
+                              /tmp/kube
 ```
 
 ### Storage resources
