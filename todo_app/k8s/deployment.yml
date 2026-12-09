@@ -24,7 +24,7 @@ spec:
               value: "8585"
           volumeMounts:
             - name: image-storage
-              mountPath: /usr/src/app/data
+              mountPath: /usr/src/app/cache
       volumes:
         - name: image-storage
           persistentVolumeClaim:

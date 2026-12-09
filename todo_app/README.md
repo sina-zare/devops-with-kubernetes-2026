@@ -44,7 +44,7 @@ The caching mechanism works as follows:
 3. Once the download succeeds, `os.replace()` atomically replaces the previous image.
 4. The image's modification time is used to calculate its age.
 5. When the image reaches the configured cache duration (600 seconds), the application attempts to download a replacement.
-6. If downloading fails, the previously cached image is served as a fallback.
+6. If downloading fails, a random local images at `data` will be used as fallback.
 
 The cache duration is configurable through the `CACHE_DURATION` environment variable and defaults to 600 seconds (10 minutes).
 
