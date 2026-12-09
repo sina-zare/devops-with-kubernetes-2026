@@ -87,3 +87,4 @@ The local PV is tied to its designated Kubernetes node. Removing or recreating t
 - Exercise 1.6
 - Exercise 1.8
 - Exercise 1.12
+- Exercise 1.13
