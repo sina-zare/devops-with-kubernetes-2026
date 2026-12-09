@@ -1,54 +1,102 @@
-
 import os
 import time
+import random
+import shutil
 import urllib.request
 import uvicorn
+
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 
 PORT = int(os.getenv("PORT", "8080"))
 
-IMAGE_DIR = os.getenv("IMAGE_DIR", "/usr/src/app/data")
-IMAGE_PATH = os.path.join(IMAGE_DIR, "image.jpg")
-TEMP_IMAGE_PATH = os.path.join(IMAGE_DIR, "image.tmp")
+# Directory containing the original local images
+BASE_DIR = Path(__file__).resolve().parent
+LOCAL_IMAGES_DIR = Path(os.getenv("LOCAL_IMAGES_DIR", BASE_DIR / "data"))
+
+# Directory containing the cached image
+IMAGE_DIR = Path(os.getenv("IMAGE_DIR", "/usr/src/app/cache"))
+IMAGE_PATH = IMAGE_DIR / "image.jpg"
+TEMP_IMAGE_PATH = IMAGE_DIR / "image.tmp"
 
 IMAGE_URL = "https://picsum.photos/1200"
-CACHE_DURATION = int(os.getenv("CACHE_DURATION", "600")) # 10 mins
+CACHE_DURATION = int(os.getenv("CACHE_DURATION", "600"))
 
 app = FastAPI()
+
 
 def download_image():
     try:
         urllib.request.urlretrieve(IMAGE_URL, TEMP_IMAGE_PATH)
         os.replace(TEMP_IMAGE_PATH, IMAGE_PATH)
 
-        print("Image cache refreshed.", flush=True)
+        print("Image downloaded successfully.", flush=True)
         return True
 
     except Exception as e:
-        if os.path.exists(TEMP_IMAGE_PATH):
-            os.remove(TEMP_IMAGE_PATH)
+        if TEMP_IMAGE_PATH.exists():
+            TEMP_IMAGE_PATH.unlink()
 
         print(f"Image download failed: {e}", flush=True)
         return False
 
 
-def get_image():
-    os.makedirs(IMAGE_DIR, exist_ok=True)
+def use_local_image():
+    try:
+        local_images = list(LOCAL_IMAGES_DIR.glob("*.jpg"))
 
-    if not os.path.exists(IMAGE_PATH):
-        if not download_image():
-            raise RuntimeError("Unable to download initial image")
+        if not local_images:
+            raise RuntimeError(f"No JPG images found in {LOCAL_IMAGES_DIR}")
+
+        selected_image = random.choice(local_images)
+
+        shutil.copyfile(selected_image, TEMP_IMAGE_PATH)
+        os.replace(TEMP_IMAGE_PATH, IMAGE_PATH)
+
+        print(
+            f"Using local fallback image: {selected_image.name}",
+            flush=True
+        )
+        return True
+
+    except Exception as e:
+        if TEMP_IMAGE_PATH.exists():
+            TEMP_IMAGE_PATH.unlink()
+
+        print(f"Local fallback failed: {e}", flush=True)
+        return False
+
+
+def refresh_image():
+    if download_image():
+        return True
+
+    print("Trying local fallback...", flush=True)
+
+    if use_local_image():
+        return True
+
+    print("Unable to refresh image.", flush=True)
+    return False
+
+
+def get_image():
+    IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not IMAGE_PATH.exists():
+        if not refresh_image():
+            raise RuntimeError("Unable to retrieve initial image")
 
         return IMAGE_PATH
 
-    image_age = time.time() - os.path.getmtime(IMAGE_PATH)
+    image_age = time.time() - IMAGE_PATH.stat().st_mtime
 
     if image_age >= CACHE_DURATION:
         print("Image cache expired. Refreshing...", flush=True)
 
-        if not download_image():
-            print("Serving previous image as fallback.", flush=True)
+        if not refresh_image():
+            print("Serving previous cached image.", flush=True)
 
     return IMAGE_PATH
 
@@ -77,7 +125,7 @@ def home():
     <body>
         <h1>Todo App</h1>
         <p>The application is running successfully.</p>
-        <img src="/todo/image" alt="Random Picsum image" width="500" height="400">
+        <img src="/todo/image" alt="Random image" width="500" height="400">
         <p>Image age: <span id="image-age">Loading...</span> seconds</p>
 
         <script>
@@ -116,10 +164,10 @@ def image():
 
 @app.get("/todo/image-info")
 def image_info():
-    if not os.path.exists(IMAGE_PATH):
+    if not IMAGE_PATH.exists():
         return JSONResponse({"image_age": None})
 
-    image_age = time.time() - os.path.getmtime(IMAGE_PATH)
+    image_age = time.time() - IMAGE_PATH.stat().st_mtime
 
     return {"image_age": int(image_age)}
 
