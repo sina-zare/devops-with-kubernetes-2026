@@ -111,22 +111,167 @@ def home():
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Todo App</title>
         <style>
-            body {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                min-height: 100vh;
-                margin: 0;
-                text-align: center;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 20px;
+            color: #333;
+            background-color: #ffffff;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 720px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 21px;
+            font-weight: 600;
+            margin: 26px 0 16px;
+        }
+
+        .random-image {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .image-age {
+            font-size: 13px;
+            color: #777;
+            margin-top: 8px;
+        }
+
+        .todo-form {
+            display: flex;
+            gap: 10px;
+            width: 85%;
+            margin: 45px auto 0;
+        }
+
+        .todo-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px;
+            font-family: inherit;
+            font-size: 14px;
+            border: 2px solid #265b69;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .todo-form input:focus {
+            border-color: #385f69;
+        }
+
+        .todo-form button {
+            padding: 0 22px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            background-color: #265b69;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .todo-form button:hover {
+            background-color: #1a3e47;
+        }
+
+        .todo-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+        }
+
+        .todo-list li {
+            padding: 14px 16px;
+            margin: 9px 0;
+            background-color: #f8f8f8;
+            border-left: 4px solid #265b69;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.10);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 500px) {
+            .todo-form {
+                width: 100%;
             }
+
+            .todo-form button {
+                padding: 0 15px;
+            }
+        }
+
         </style>
     </head>
+    
     <body>
-        <h1>Todo App</h1>
-        <p>The application is running successfully.</p>
-        <img src="/todo/image" alt="Random image" width="500" height="400">
-        <p>Image age: <span id="image-age">Loading...</span> seconds</p>
+        <main class="app">
+
+            <h1>Todo App</h1>
+
+            <!-- Random image -->
+            <img
+                class="random-image"
+                src="/todo/image"
+                alt="Random image"
+            >
+
+            <p class="image-age">
+                Image age:
+                <span id="image-age">Loading...</span> seconds
+            </p>
+
+            <!-- Todo input -->
+            <form class="todo-form">
+
+                <input
+                    type="text"
+                    id="todo-input"
+                    maxlength="140"
+                    placeholder="Enter a new todo (max 140 characters)"
+                >
+
+                <button type="button">Send</button>
+
+            </form>
+
+            <!-- Todo list -->
+            <h2>What needs to be done?</h2>
+
+            <ul class="todo-list">
+                <li>Learn Kubernetes basics</li>
+                <li>Deploy application to cluster</li>
+                <li>Configure persistent volumes</li>
+            </ul>
+
+        </main>
 
         <script>
             async function updateImageAge() {
@@ -144,7 +289,9 @@ def home():
             updateImageAge();
             setInterval(updateImageAge, 1000);
         </script>
+
     </body>
+
     </html>
     """
 

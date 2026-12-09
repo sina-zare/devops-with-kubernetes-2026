@@ -20,6 +20,7 @@ DevOps with Kubernetes course.
 | [1.10](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.10/log_output) | [Log output](log_output/) | log_output app now running with 2 containers, one server and one generator using one `emptyDir` shared volume. |
 | [1.11](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.11) | Log output / Ping-Pong | Introduce Kubernetes PersistentVolumes and PersistentVolumeClaims to share persistent data between applications. The Ping-Pong request counter is stored in persistent storage and exposed through the Log Output application. |
 | [1.12](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.12/todo_app) | [Todo app](todo_app/) | Todo app that now serves an image, downloaded from external source and falls back to local image usage if download fails. The image gets renewed after 600 seconds(modifiable) |
+| [1.13](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.13/todo_app) | [Todo app](todo_app/) | Todo app that has a text input with a button that does nothing, plus some hardcoded todo tasks. |
 
 Each exercise is documented in its application's README. GitHub Releases are used to identify the completed state of each exercise.
 
