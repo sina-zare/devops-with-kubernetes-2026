@@ -19,7 +19,7 @@ Sina Zare's exercise submissions for the University of Helsinki DevOps with Kube
 | [1.11](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.11) | Log output / Ping-Pong | Introduce Kubernetes PersistentVolumes and PersistentVolumeClaims to persist the Ping-Pong request counter and share it between applications. |
 | [1.12](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.12/todo_app) | [Todo app](todo_app/) | Serve an image downloaded from an external source, with a local fallback if downloading fails. Renew the image every 600 seconds (configurable). |
 | [1.13](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/1.13/todo_app) | [Todo app](todo_app/) | Add a text input and button alongside hardcoded Todo tasks. |
-| **2.1** | Log output / Ping-Pong | Replace shared-file communication between applications with HTTP-based communication. Log Output retrieves the Ping-Pong counter through an HTTP GET endpoint exposed by the Ping-Pong application. |
+| [2.1](https://github.com/sina-zare/devops-with-kubernetes-2026/tree/2.1) | Log output / Ping-Pong | Replace shared-file communication between applications with HTTP-based communication. Log Output retrieves the Ping-Pong counter through an HTTP GET endpoint exposed by the Ping-Pong application. |
 
 Each exercise is documented in its application's README. GitHub Releases are used to identify the completed state of each exercise.
 
