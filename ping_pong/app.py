@@ -25,21 +25,8 @@ def pingpong():
 
     return response
 
-@app.get("/", response_class=HTMLResponse)
-def home():
-    return """
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Ping pong</title>
-    </head>
-    <body>
-        <h1>Oops!</h1>
-        <p>Nothing here. Check /pingpong</p>
-    </body>
-    </html>
-    """
+@app.get("/pongs")
+def get_pongs():
+    return {"pongs": counter}
 
 uvicorn.run(app, host="0.0.0.0", port=PORT)
