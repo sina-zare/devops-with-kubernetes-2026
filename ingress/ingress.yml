@@ -20,6 +20,13 @@ spec:
                 name: ping-pong-svc
                 port:
                   number: 80
+          - path: /pongs
+            pathType: Prefix
+            backend:
+              service:
+                name: ping-pong-svc
+                port:
+                  number: 80
           - path: /todo
             pathType: Prefix
             backend:
