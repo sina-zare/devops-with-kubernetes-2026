@@ -23,7 +23,7 @@ spec:
           imagePullPolicy: Never
 
         - name: log-output-server
-          image: log_output_server:1.0
+          image: log_output_server:1.1
           
           imagePullPolicy: Never
           ports:

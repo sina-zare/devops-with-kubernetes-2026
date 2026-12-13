@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: ping_pong:1.0
+          image: ping_pong:1.1
           imagePullPolicy: Never
           ports:
             - name: http
